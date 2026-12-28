@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Animations du portfolio. Fichier à part, à charger APRÈS style.css.
+
+   Tout est préfixé par .fx : animations.js ne pose cette classe que si le
+   visiteur n'a PAS demandé « réduire les animations ». Sans elle, le site
+   reste exactement comme avant.
+   ========================================================================== */
+
+@keyframes fx-rise     { from { opacity: 0; transform: translateY(1.1rem); } }
+@keyframes fx-word     { from { transform: translateY(112%); } }
+@keyframes fx-portrait { from { opacity: 0; transform: translateX(2.2rem) scale(.965); } }
+@keyframes fx-frame    { from { opacity: 0; translate: -1.05rem -1.05rem; } }
+@keyframes fx-blink    { 50% { opacity: 0; } }
+@keyframes fx-pulse    {
+  from { box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--positive) 34%, transparent); }
+  to   { box-shadow: 0 0 0 .8rem color-mix(in srgb, var(--positive) 0%, transparent); }
+}
+@keyframes fx-reveal   { from { opacity: .35; transform: translateY(1.5rem); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fx-failsafe { to { opacity: 1; } }
+
+/* ---------- 1. Entrée du haut de page, en séquence ---------- */
+
+/* Le nom reste caché jusqu'à ce que le script l'ait découpé (filet de sécurité : visible après 1,4 s quoi qu'il arrive). */
+.fx:not(.fx-ready) .hero h1 { opacity: 0; animation: fx-failsafe 0s linear 1.4s forwards; }
+
+/* Chaque mot monte depuis un masque. La marge négative compense le rembourrage : la mise en page ne bouge pas. */
+.fx .fx-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: .04em .12em .1em .06em;
+  margin: -.04em -.12em -.1em -.06em;
+}
+.fx .fx-wi {
+  display: inline-block;
+  animation: fx-word 1s cubic-bezier(.16, 1, .3, 1) backwards;
+  animation-delay: calc(150ms + var(--fx-i, 0) * 130ms);
+}
+
+.fx .hero-eyebrow,
+.fx .hero-role,
+.fx .fx-typed,
+.fx .hero-intro,
+.fx .hero-facts li,
+.fx .hero-actions .button,
+.fx .hero-links,
+.fx .hero-social {
+  animation: fx-rise .75s cubic-bezier(.2, .8, .2, 1) backwards;
+  animation-delay: var(--fx-d, 0ms);
+}
+.fx .hero-eyebrow                   { --fx-d: 0ms; }
+.fx .hero-role                      { --fx-d: 420ms; }
+.fx .fx-typed                       { --fx-d: 560ms; }
+.fx .hero-intro                     { --fx-d: 680ms; }
+.fx .hero-facts li:nth-child(1)     { --fx-d: 800ms; }
+.fx .hero-facts li:nth-child(2)     { --fx-d: 870ms; }
+.fx .hero-facts li:nth-child(3)     { --fx-d: 940ms; }
+.fx .hero-actions .button:nth-child(1) { --fx-d: 1000ms; }
+.fx .hero-actions .button:nth-child(2) { --fx-d: 1080ms; }
+.fx .hero-links                     { --fx-d: 1160ms; }
+.fx .hero-social                    { --fx-d: 1240ms; }
+
+/* Le portrait arrive de la droite, puis son cadre se décale derrière lui. */
+.fx .portrait { animation: fx-portrait 1.05s cubic-bezier(.2, .8, .2, 1) 240ms backwards; }
+.fx .portrait::after { animation: fx-frame 1s cubic-bezier(.2, .8, .2, 1) 820ms backwards; }
+
+/* Petite pulsation sur le point vert « disponible ». */
+.fx .status-dot { animation: fx-pulse 2.4s ease-out infinite; }
+
+/* ---------- 2. Phrase qui change sous le titre ---------- */
+.fx .fx-typed {
+  min-height: 1.7em;
+  margin-top: .7rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  font-weight: 560;
+  line-height: 1.5;
+  letter-spacing: -.01em;
+}
+.fx .fx-typed b { color: var(--accent); font-weight: 700; }
+.fx .fx-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -.17em;
+  background: var(--accent);
+  animation: fx-blink 1.05s steps(1) infinite;
+}
+@media (max-width: 21rem) { .fx .fx-typed { min-height: 3.1em; } }
+/* Écran très bas : on garde la place pour les boutons, la phrase ne s'affiche pas. */
+@media (max-height: 40rem) { .fx .fx-typed { display: none; } }
+
+/* ---------- 3. Frises qui se dessinent au défilement ---------- */
+.fx .timeline-date::after,
+.fx .education-list li::before {
+  z-index: 1;
+  transition: background-color .4s ease, box-shadow .5s ease, transform .5s cubic-bezier(.2, .8, .2, 1), opacity .4s ease;
+}
+.fx .timeline-entry:not(.fx-on) .timeline-date::after { background: var(--bg); }
+.fx .timeline-entry.fx-on .timeline-date::after {
+  background: var(--accent);
+  box-shadow: 0 0 0 .3rem color-mix(in srgb, var(--accent) 24%, transparent);
+  transform: scale(1.15);
+}
+@media (max-width: 43rem) {
+  .fx .timeline-entry.fx-on .timeline-date::after { box-shadow: 0 0 0 .18rem color-mix(in srgb, var(--accent) 24%, transparent); transform: none; }
+}
+.fx .education-list { position: relative; }
+.fx .education-list li:not(.fx-on)::before { transform: scale(.45); opacity: .4; }
+.fx .education-list li.fx-on::before { box-shadow: 0 0 0 .3rem color-mix(in srgb, var(--accent) 24%, transparent); }
+
+/* Trait de progression par-dessus le trait gris existant. */
+.fx .education-list::after,
+.fx .timeline::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  width: 3px;
+  height: var(--fx-line-h, 0px);
+  border-radius: 3px;
+  background: linear-gradient(var(--accent), var(--violet));
+  transform-origin: top;
+  transform: scaleY(var(--fx-p, 0));
+  pointer-events: none;
+}
+.fx .education-list::after { left: -1px; }
+.fx .timeline::after { display: none; left: calc(11.5rem - 2px); }
+@media (min-width: 43.01rem) { .fx .timeline::after { display: block; } }
+
+/* ---------- 4. Cartes : apparition en cascade, puis inclinaison et lumière au survol ---------- */
+.fx [data-reveal].is-revealed {
+  animation: fx-reveal .7s cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(var(--fx-i, 0) * 85ms);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fx .case-grid,
+  .fx .project-grid { perspective: 1100px; }
+
+  .fx .work-card {
+    rotate: var(--fx-rot, none);
+    transition: translate .25s ease, rotate .3s cubic-bezier(.2, .8, .2, 1), border-color .2s ease, box-shadow .25s ease;
+  }
+  /* Le léger soulèvement passe par « translate » : il ne se bat plus avec l'animation d'apparition. */
+  .fx .work-card:is(:hover, :focus-within) { transform: none; translate: 0 -4px; }
+
+  .fx .work-card::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(19rem circle at var(--fx-mx, 50%) var(--fx-my, 0%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 62%);
+    transition: opacity .3s ease;
+  }
+  .fx .work-card:hover::after { opacity: 1; }
+
+  .fx .work-image img { transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+  .fx .work-card:hover .work-image img { transform: scale(1.06); }
+}
+
+/* ---------- Impression : on montre l'état final, sans rien d'éteint ---------- */
+@media print {
+  .fx .timeline-entry .timeline-date::after { background: var(--accent); box-shadow: none; transform: none; }
+  .fx .education-list li::before { transform: none; opacity: 1; box-shadow: none; }
+  .fx .timeline::after,
+  .fx .education-list::after { transform: scaleY(1); }
+  .fx .work-card::after { display: none; }
+}
